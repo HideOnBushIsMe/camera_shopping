@@ -6,6 +6,8 @@ import "./Login.css";
 import camera from "../assets/camerabg.jpg";
 import { AuthContext } from "../AuthContext";
 import userApi from "../userApi";
+import GoogleAuthButton from "./GoogleAuthButton";
+import { navigateAfterAuth } from "./authUtils";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -48,14 +50,17 @@ export default function Register() {
       try {
         // 1. Check if username/email already exists on MockAPI
         const checkRes = await userApi.get("/");
-        const emailExists = (checkRes.data || []).some(
-          (u) =>
-            u.username.trim().toLowerCase() ===
-            values.username.trim().toLowerCase(),
+        const normalizedUsername = values.username.trim().toLowerCase();
+        const existingUser = (checkRes.data || []).find(
+          (u) => u.username?.trim().toLowerCase() === normalizedUsername,
         );
 
-        if (emailExists) {
-          setErrorMessage("This email is already registered! Please choose another email.");
+        if (existingUser) {
+          setErrorMessage(
+            !existingUser.password
+              ? "This email is already registered with Google. Please continue with Google below."
+              : "This email is already registered! Please choose another email.",
+          );
           setLoading(false);
           return;
         }
@@ -63,7 +68,7 @@ export default function Register() {
         // 2. Post new user with role="customer"
         const newUser = {
           name: values.name.trim(),
-          username: values.username.trim().toLowerCase(),
+          username: normalizedUsername,
           password: values.password,
           role: "customer",
         };
@@ -75,20 +80,8 @@ export default function Register() {
         login(registeredUser);
         alert(`Welcome ${registeredUser.name}! Registration successful.`);
 
-        // 4. Check if returning to a product detail popup
-        const returnId =
-          location.state?.returnToDetailId ||
-          sessionStorage.getItem("returnToDetailId");
-
-        if (returnId) {
-          sessionStorage.removeItem("returnToDetailId");
-          navigate("/", {
-            state: { returnToDetailId: returnId },
-            replace: true,
-          });
-        } else {
-          navigate("/");
-        }
+        // 4. Redirect to home or product detail popup
+        navigateAfterAuth({ user: registeredUser, navigate, location });
       } catch (err) {
         console.error("Register API error:", err);
         setErrorMessage(
@@ -102,6 +95,12 @@ export default function Register() {
 
   const handleBackToHome = () => {
     navigate("/");
+  };
+
+  const handleGoogleSuccess = (googleUser) => {
+    setErrorMessage("");
+    login(googleUser);
+    navigateAfterAuth({ user: googleUser, navigate, location });
   };
 
   return (
@@ -222,6 +221,14 @@ export default function Register() {
           <button type="submit" disabled={loading}>
             {loading ? "Registering..." : "Sign Up"}
           </button>
+
+          <GoogleAuthButton
+            onSuccessUser={handleGoogleSuccess}
+            onError={setErrorMessage}
+            onLoadingChange={setLoading}
+            disabled={loading}
+            text="signup_with"
+          />
 
           <div
             style={{

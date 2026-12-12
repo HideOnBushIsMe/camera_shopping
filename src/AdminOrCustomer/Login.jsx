@@ -7,6 +7,8 @@ import "./Login.css";
 import camera from "../assets/camerabg.jpg";
 import { AuthContext } from "../AuthContext";
 import userApi from "../userApi";
+import GoogleAuthButton from "./GoogleAuthButton";
+import { navigateAfterAuth } from "./authUtils";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -42,35 +44,22 @@ export default function Login() {
       try {
         // Query account credentials from MockAPI
         const res = await userApi.get("/");
-        const matchedUser = res.data.find(
-          (u) =>
-            u.username.trim().toLowerCase() ===
-              values.username.trim().toLowerCase() &&
-            String(u.password) === String(values.password),
+        const normalizedUsername = values.username.trim().toLowerCase();
+        const userByEmail = (res.data || []).find(
+          (u) => u.username?.trim().toLowerCase() === normalizedUsername,
         );
 
-        if (matchedUser) {
+        if (userByEmail && !userByEmail.password) {
+          setErrorMessage(
+            "This account uses Google Sign-In. Please click the Google button below.",
+          );
+        } else if (
+          userByEmail &&
+          String(userByEmail.password) === String(values.password)
+        ) {
           // Save role & user information to AuthContext and localStorage
-          login(matchedUser);
-
-          if (matchedUser.role === "admin") {
-            navigate("/detail");
-          } else {
-            // Check if returning to a product detail popup
-            const returnId =
-              location.state?.returnToDetailId ||
-              sessionStorage.getItem("returnToDetailId");
-
-            if (returnId) {
-              sessionStorage.removeItem("returnToDetailId");
-              navigate("/", {
-                state: { returnToDetailId: returnId },
-                replace: true,
-              });
-            } else {
-              navigate("/");
-            }
-          }
+          login(userByEmail);
+          navigateAfterAuth({ user: userByEmail, navigate, location });
         } else {
           setErrorMessage("Invalid username or password! Please try again.");
         }
@@ -87,6 +76,12 @@ export default function Login() {
 
   const handleBackToHome = () => {
     navigate("/");
+  };
+
+  const handleGoogleSuccess = (googleUser) => {
+    setErrorMessage("");
+    login(googleUser);
+    navigateAfterAuth({ user: googleUser, navigate, location });
   };
 
   return (
@@ -162,6 +157,14 @@ export default function Login() {
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
+
+          <GoogleAuthButton
+            onSuccessUser={handleGoogleSuccess}
+            onError={setErrorMessage}
+            onLoadingChange={setLoading}
+            disabled={loading}
+            text="signin_with"
+          />
 
           <div
             style={{

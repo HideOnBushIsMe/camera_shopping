@@ -132,7 +132,7 @@ export default function About() {
           <h2>Contact to Us</h2>
           <p>📍 Địa chỉ: Thủ Đức, Hồ Chí Minh</p>
           <p>📞 SĐT: 0939 685 582</p>
-          <p>📧 Email: camerashopinfo@gmail.com</p>
+          <p>📧 Email: bangnguyen290802@gmail.com</p>
         </Row>
       </Container>
     </>

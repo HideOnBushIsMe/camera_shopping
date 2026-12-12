@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useState, useEffect, useRef } from "react";
+import { googleLogout } from "@react-oauth/google";
 
 export const AuthContext = createContext();
 
@@ -199,6 +200,12 @@ export function AuthProvider({ children }) {
 
   // 4. Hàm Logout
   const logout = (broadcast = true) => {
+    try {
+      googleLogout();
+    } catch {
+      // Ignore if Google Identity Services is not initialized
+    }
+
     localStorage.removeItem("role");
     localStorage.removeItem("admin");
     localStorage.removeItem("currentUser");

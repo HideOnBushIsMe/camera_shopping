@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { BrowserRouter, Route, Routes, Navigate, useNavigate } from "react-router-dom";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import './App.css'
 import Home from './Home/Home'
 import Detail from "./Detail/Detail";
@@ -71,31 +72,36 @@ const SessionExpiredModal = () => {
 };
 
 function App() {
+  const googleClientId =
+    import.meta.env.VITE_GOOGLE_CLIENT_ID || "missing-google-client-id";
+
   return (
-    <div className="app">
-      <BrowserRouter>
-        <AuthProvider>
-          <SessionExpiredModal />
-          <CameraApi>
-            <Cart>
-              <div className="content">
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/detail" element={<AdminRoute><Detail /></AdminRoute>} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/cart" element={<Cartshopping />} />
-                  <Route path="/detail/:id" element={<AdminRoute><EditCamera /></AdminRoute>} />
-                  <Route path="/create" element={<AdminRoute><CreateCamera /></AdminRoute>} />
-                  <Route path="/about" element={<About />} />
-                </Routes>
-              </div>
-              <Footer />
-            </Cart>
-          </CameraApi>
-        </AuthProvider>
-      </BrowserRouter>
-    </div>
+    <GoogleOAuthProvider clientId={googleClientId}>
+      <div className="app">
+        <BrowserRouter>
+          <AuthProvider>
+            <SessionExpiredModal />
+            <CameraApi>
+              <Cart>
+                <div className="content">
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/detail" element={<AdminRoute><Detail /></AdminRoute>} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/cart" element={<Cartshopping />} />
+                    <Route path="/detail/:id" element={<AdminRoute><EditCamera /></AdminRoute>} />
+                    <Route path="/create" element={<AdminRoute><CreateCamera /></AdminRoute>} />
+                    <Route path="/about" element={<About />} />
+                  </Routes>
+                </div>
+                <Footer />
+              </Cart>
+            </CameraApi>
+          </AuthProvider>
+        </BrowserRouter>
+      </div>
+    </GoogleOAuthProvider>
   );
 }
 

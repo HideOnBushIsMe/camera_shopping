@@ -72,6 +72,19 @@ export default function Herobanner() {
             </NavLink>
             {role ? (
               <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                {user?.avatar && (
+                  <img
+                    src={user.avatar}
+                    alt={user.name || "User avatar"}
+                    referrerPolicy="no-referrer"
+                    style={{
+                      width: "28px",
+                      height: "28px",
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
                 <span style={{ color: "black", fontWeight: "bold" }}>
                   {user?.name
                     ? `${user.name} (${isAdmin ? "Admin" : "Customer"})`
